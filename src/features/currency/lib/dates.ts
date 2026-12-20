@@ -18,6 +18,19 @@ export const addDayToDateNumber = (
 };
 
 /**
+ * Creates a DateNumber for the current local calendar date.
+ */
+export const getLocalTodayDateNumber = (): DateNumber => {
+  const now = new Date();
+
+  return Date.UTC(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  ) as DateNumber;
+};
+
+/**
  * Parses a DateNumber from ISO date text.
  *
  * @param text ISO 8601 date in strict YYYY-MM-DD format

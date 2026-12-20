@@ -1,9 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { MS_1_DAY } from '../constants';
 import { type DateNumber } from '../types';
 import {
   addDayToDateNumber,
   DATE_TEXT_LENGTH,
+  getLocalTodayDateNumber,
   parseDateNumber,
 } from './dates';
 
@@ -57,6 +58,32 @@ describe('addDayToDateNumber', () => {
     const next = createDateNumber(2024, 2, 29);
 
     expect(addDayToDateNumber(prev)).toBe(next);
+  });
+});
+
+describe('getLocalTodayDateNumber', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('should return local date right before local midnight', () => {
+    vi.setSystemTime(new Date(2026, 11, 20, 23, 59)); // local time
+
+    expect(getLocalTodayDateNumber()).toBe(
+      createDateNumber(2026, 12, 20)
+    );
+  });
+
+  it('should return local date right after local midnight', () => {
+    vi.setSystemTime(new Date(2026, 11, 20, 0, 1)); // local time
+
+    expect(getLocalTodayDateNumber()).toBe(
+      createDateNumber(2026, 12, 20)
+    );
   });
 });
 
