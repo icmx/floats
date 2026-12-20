@@ -1,4 +1,4 @@
-import { type Tick } from '../types';
+import { type DateNumber, type Tick } from '../types';
 import {
   addDayToDateNumber,
   DATE_TEXT_LENGTH,
@@ -121,6 +121,39 @@ export const alignTicks = (ticks: Tick[]): Tick[] => {
 
     expectedDate = addDayToDateNumber(expectedDate);
     lastRate = rate;
+  }
+
+  return result;
+};
+
+/**
+ * Extends an array of aligned Ticks up to `until` (inclusive) by repeating the last rate.
+ *
+ * **Note:** returns unchanged copy when Ticks are empty or the last Tick is not earlier than `until`.
+ *
+ * @param ticks Array of aligned Ticks
+ * @param until last date the result should reach
+ * @returns new array of Ticks
+ */
+export const extendTicks = (
+  ticks: Tick[],
+  until: DateNumber
+): Tick[] => {
+  const result = [...ticks];
+  const last = ticks[ticks.length - 1];
+
+  if (!last) {
+    return result;
+  }
+
+  const [lastDate, lastRate] = last;
+
+  for (
+    let date = addDayToDateNumber(lastDate);
+    date <= until;
+    date = addDayToDateNumber(date)
+  ) {
+    result.push([date, lastRate]);
   }
 
   return result;

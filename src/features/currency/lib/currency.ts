@@ -5,26 +5,32 @@ import {
   type RateNumber,
   type Tick,
 } from '../types';
+import { getLocalTodayDateNumber } from './dates';
 import {
   createDivisionRateNumber,
   createUnknownRateNumber,
 } from './rates';
 import { splitSymbolToCodes } from './symbols';
-import { alignTicks } from './ticks';
+import { alignTicks, extendTicks } from './ticks';
 
 /**
  * Creates a Currency exchange rate structure from existing values.
  *
- * This function guarantees that created Currency's Ticks are aligned, i.e. goes chronologically, has no missing days or missing rates in between.
+ * This function guarantees that created Currency's Ticks are aligned, i.e. goes chronologically, has no missing days or missing rates in between, and reaches the local today (the last rate is repeated up to it).
+ *
+ * @todo This function is **not pure** and depends on the current time from the external environment. This is intended for now but should be avoided by future refactoring.
  */
 export const createCurrency = (
   baseCode: CodeString,
   quoteCode: CodeString,
   ticks: Tick[]
 ): Currency => {
+  const today = getLocalTodayDateNumber();
+  const body = extendTicks(alignTicks(ticks), today);
+
   return {
     head: ['date', `${baseCode}${quoteCode}`],
-    body: alignTicks(ticks),
+    body,
   };
 };
 

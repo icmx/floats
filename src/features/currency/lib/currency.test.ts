@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type DateNumber, type RateNumber, type Tick } from '../types';
 import {
   createCrossCurrency,
@@ -28,6 +28,16 @@ const createTick = (
   ];
 };
 
+beforeEach(() => {
+  // "today" is not later than any test data, so ticks are not extended
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2020, 0, 1));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('createCurrency', () => {
   it('should create a Currency with correct head', () => {
     const currency = createCurrency('USD', 'EUR', []);
@@ -48,6 +58,34 @@ describe('createCurrency', () => {
     const currency = createCurrency('EUR', 'USD', []);
 
     expect(currency.body).toEqual([]);
+  });
+
+  it('should extend ticks up to local today', () => {
+    vi.setSystemTime(new Date(2020, 0, 5, 0, 1)); // local time
+
+    const currency = createCurrency('EUR', 'USD', [
+      createTick([2020, 1, 1], 1.0),
+      createTick([2020, 1, 3], 2.0),
+    ]);
+
+    expect(currency.body).toEqual([
+      createTick([2020, 1, 1], 1.0),
+      createTick([2020, 1, 2], 1.0),
+      createTick([2020, 1, 3], 2.0),
+      createTick([2020, 1, 4], 2.0),
+      createTick([2020, 1, 5], 2.0),
+    ]);
+  });
+
+  it('should not extend ticks when last date is local today', () => {
+    vi.setSystemTime(new Date(2020, 0, 3, 23, 59)); // local time
+
+    const currency = createCurrency('EUR', 'USD', [
+      createTick([2020, 1, 1], 1.0),
+      createTick([2020, 1, 3], 2.0),
+    ]);
+
+    expect(currency.body).toHaveLength(3);
   });
 });
 
@@ -222,6 +260,26 @@ describe('createCrossCurrency', () => {
 
       expect(cross.body).toHaveLength(1);
       expect(cross.body[0][1]).toBeCloseTo(0.85 / 1.1);
+    });
+
+    it('should reach local today when currencies end earlier', () => {
+      vi.setSystemTime(new Date(2020, 0, 4, 12, 0)); // local time
+
+      const base = createCurrency('EUR', 'USD', [
+        createTick([2020, 1, 1], 1.1),
+        createTick([2020, 1, 2], 1.2),
+      ]);
+
+      const quote = createCurrency('EUR', 'GBP', [
+        createTick([2020, 1, 1], 0.85),
+        createTick([2020, 1, 3], 0.9),
+      ]);
+
+      const cross = createCrossCurrency(base, quote);
+
+      expect(cross.body).toHaveLength(4);
+      expect(cross.body[3][0]).toBe(createDateNumber(2020, 1, 4));
+      expect(cross.body[3][1]).toBeCloseTo(0.9 / 1.2);
     });
 
     it('should produce correct symbol from base quote and quote quote', () => {

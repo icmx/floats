@@ -4,6 +4,7 @@ import { DATE_TEXT_LENGTH } from './dates';
 import { RATE_TEXT_MIN_LENGTH } from './rates';
 import {
   alignTicks,
+  extendTicks,
   parseTick,
   parseTicks,
   TICK_LINE_MIN_LENGTH,
@@ -261,5 +262,41 @@ describe('alignTicks', () => {
     ];
 
     expect(() => alignTicks(source)).toThrow();
+  });
+});
+
+describe('extendTicks', () => {
+  it('should repeat last rate up to `until`', () => {
+    const source: Tick[] = [
+      createTick([2026, 12, 17], 1.0),
+      createTick([2026, 12, 18], 2.0), // e.g. Friday
+    ];
+
+    const result = extendTicks(source, createDateNumber(2026, 12, 21));
+
+    expect(result).toEqual([
+      createTick([2026, 12, 17], 1.0),
+      createTick([2026, 12, 18], 2.0),
+      createTick([2026, 12, 19], 2.0),
+      createTick([2026, 12, 20], 2.0),
+      createTick([2026, 12, 21], 2.0),
+    ]);
+  });
+
+  it('should not change ticks when last date is `until`', () => {
+    const source: Tick[] = [
+      createTick([2026, 12, 19], 1.0),
+      createTick([2026, 12, 20], 2.0),
+    ];
+
+    const result = extendTicks(source, createDateNumber(2026, 12, 20));
+
+    expect(result).toEqual(source);
+  });
+
+  it('should not change empty ticks', () => {
+    const result = extendTicks([], createDateNumber(2026, 12, 20));
+
+    expect(result).toEqual([]);
   });
 });
