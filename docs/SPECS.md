@@ -73,10 +73,10 @@ Main Floats data store is the list of CSV files that are generated on a backend.
 
 - Historical rates:
   - File: `/${BASE_URL}/EUR/${quote}.csv`
-  - Includes one or more entries, starting from the oldest available up to but not including the latest entry (in practice it's yesterday's rate)
+  - Includes one or more entries, starting from the oldest available up to but not including the latest entry
 - Latest rate:
   - File: `/${BASE_URL}/EUR/${quote}.latest.csv`
-  - Includes only latest available entry (today's rate)
+  - Includes only latest available entry (its date may be earlier than the user's today, see [Data Alignment](#2-data-alignment))
 
 ### Structure
 
@@ -184,6 +184,9 @@ Joined rates (historical and latest) must be aligned before calculations:
 
 1. They must be sorted from oldest to most recent one
 2. Missing days must be filled by previous available values
+3. Rates must be extended up to the user's local today (inclusive) by repeating the last available value
+
+The latest available entry may be older than the user's local today (e.g. the backend is not updated yet).
 
 ### 3. Data Calculation
 
