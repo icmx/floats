@@ -6,7 +6,7 @@
 
 First, I really need to check currency exchange rates, like daily or so. There are lots of apps for this indeed, but, unfortunately, none of them support all the features I need. My workflow currently lives in Google Sheets, which is not as effective as it could be.
 
-Second, React development and the fintech context are relatively new to me. As a frontend developer (more broadly: UI, design and [HCI](https://en.wikipedia.org/wiki/Human%E2%80%93computer_interaction) enthusiast) I see this project as an interesting challenge. Lots of tasks and problems are non-trivial for me here, and it seems like a good opportunity to develop my skills by solving them.
+Second, the fintech context is relatively new to me. As a frontend developer (more broadly: UI, design and [HCI](https://en.wikipedia.org/wiki/Human%E2%80%93computer_interaction) enthusiast) I see this project as an interesting challenge. Lots of tasks and problems are non-trivial for me here, and it seems like a good opportunity to develop my skills by solving them.
 
 ## What have you tried before?
 
@@ -29,7 +29,7 @@ On top of that, most of the tools are obviously commercial. They're designed to 
 
 I see that React and Vite are most widely used frontend options currently, and they're really good. They have a large and active community, which means most of typical problems are already resolved and documented.
 
-TypeScript here is a must. It's 2026, any developer now deals with types and contracts, especially in complex projects. One can't just keep it all in own head or JSDoc comments.
+TypeScript here is a must. Any developer now deals with types and contracts, especially in complex projects. One can't just keep it all in own head or JSDoc comments.
 
 ## Why SPA?
 

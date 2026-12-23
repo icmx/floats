@@ -38,21 +38,16 @@ sequenceDiagram
 
 ## Backend Design
 
-> [!NOTE]
-> Current backend implementation is a **draft.** Although it works correctly, it's intentionally made minimal for now.
-
 Static "backend" consists of two components described below:
 
 - [**CI/CD Script**](#cicd-script) to fetch data from API
-- [**CSV data**](#csv-data) storage
+- [**CSV data**](#csv-data) static storage
 
 ### CI/CD Script
 
-Node.js script that saves original exchange rates to CSV files.
+[Node.js script](https://github.com/icmx/floats-dumper) that saves original exchange rates to CSV files.
 
-It's intentionally made dependency-free and in plain JavaScript. This approach allows to skip `install` and `build` stages completely, so overall script execution time takes just ~10-15 seconds, which is important when you're using a free or low-cost CI/CD tier.
-
-The most significant tradeoff is the lack of solid typings (TypeScript) and any extra packages (like feature-rich API client instance). However, this is not a real issue for a simple single-task script.
+It's intentionally made dependency-free and written in TypeScript that Node.js can read natively. This approach allows to skip `install` and `build` stages completely, so overall script execution time takes just ~10-15 seconds, which is important when you're using a free or low-cost CI/CD tier.
 
 ### CSV Data
 
@@ -60,7 +55,7 @@ Exchange rates data stored in CSV files. Each currencies pair (e.g. EUR/CNY) is 
 
 - Historical rates:
   - File: `/${BASE_URL}/EUR/${quote}.csv`
-  - Updated by *appending:* new entries are appended to the end of the file
+  - Updated by *rewriting (the tail):* entries for the last N days are replaced with fresh ones
 - Latest rate:
   - File: `/${BASE_URL}/EUR/${quote}.latest.csv`
   - Updated by *rewriting:* latest entry rewrites the entire file
